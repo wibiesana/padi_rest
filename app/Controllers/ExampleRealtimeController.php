@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controllers;
 
 use Wibiesana\Padi\Core\Controller;
@@ -22,7 +24,7 @@ class ExampleRealtimeController extends Controller
      * Example 1: Broadcast to a public channel
      * POST /api/realtime/chat
      */
-    public function broadcastChatMessage()
+    public function broadcastChatMessage(): array
     {
         $validated = $this->validate([
             'message' => 'required|string|max:1000',
@@ -50,7 +52,7 @@ class ExampleRealtimeController extends Controller
      * Example 2: Broadcast private notifications to a specific user
      * POST /api/realtime/notify
      */
-    public function sendPrivateNotification()
+    public function sendPrivateNotification(): array
     {
         $validated = $this->validate([
             'user_id' => 'required|integer',
@@ -80,7 +82,7 @@ class ExampleRealtimeController extends Controller
      * Example 3: Send system alert targeting specific subscriber groups
      * POST /api/realtime/alert
      */
-    public function sendSystemAlert()
+    public function sendSystemAlert(): array
     {
         $this->requireRole('admin'); // Only administrators can broadcast system alerts
 
@@ -108,7 +110,7 @@ class ExampleRealtimeController extends Controller
      * Example 4: Request dynamic subscriber JWT token for custom topics
      * POST /api/realtime/token
      */
-    public function getCustomSubscribeToken()
+    public function getCustomSubscribeToken(): array
     {
         if ($this->request->user === null) {
             throw new \Exception('Authentication required', 401);

@@ -29,8 +29,11 @@
     "require-dev": {
         "phpunit/phpunit": "^12.5"
     },
+    "scripts": {
+        "test": "phpunit",
+        "lint": "php -l public/index.php"
+    },
     "config": {
-        "platform-check": false,
         "allow-plugins": {
             "php-http/discovery": true
         }

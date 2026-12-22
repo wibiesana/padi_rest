@@ -2,8 +2,7 @@
 # Multi-stage build for optimized production image
 
 # Stage 1: Base image with FrankenPHP
-# Stage 1: Base image with FrankenPHP
-FROM dunglas/frankenphp AS base
+FROM dunglas/frankenphp:php8.4 AS base
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y \
@@ -65,6 +64,9 @@ CMD ["frankenphp", "run", "--config", "/etc/caddy/Caddyfile"]
 
 # Stage 3: Production image
 FROM base AS production
+
+# Use PHP production ini configuration
+RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 
 # Set production environment
 ENV APP_ENV=production

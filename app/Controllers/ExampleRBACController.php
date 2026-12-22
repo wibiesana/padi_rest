@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controllers;
 
 use Wibiesana\Padi\Core\Controller;
@@ -18,7 +20,7 @@ use App\Models\User;
  */
 class ExampleRBACController extends Controller
 {
-    private User $model;
+    private readonly User $model;
 
     public function __construct(?Request $request = null)
     {
@@ -30,7 +32,7 @@ class ExampleRBACController extends Controller
      * Example 1: Admin-only access
      * GET /admin/stats
      */
-    public function getStats()
+    public function getStats(): array
     {
         $this->requireRole('admin');
 
@@ -46,7 +48,7 @@ class ExampleRBACController extends Controller
      * Example 2: Admin or Teacher access
      * GET /users/list
      */
-    public function listUsers()
+    public function listUsers(): array
     {
         $this->requireAnyRole(['admin', 'teacher']);
 
@@ -64,7 +66,7 @@ class ExampleRBACController extends Controller
      * Example 3: Self-access (view own profile)
      * GET /my-profile
      */
-    public function getMyProfile()
+    public function getMyProfile(): array
     {
         $userId = $this->request->user->user_id;
         return User::findOrFail($userId);
@@ -74,7 +76,7 @@ class ExampleRBACController extends Controller
      * Example 4: Update own profile (self-access with restrictions)
      * PUT /my-profile
      */
-    public function updateMyProfile()
+    public function updateMyProfile(): array
     {
         $userId = $this->request->user->user_id;
 
@@ -97,7 +99,7 @@ class ExampleRBACController extends Controller
      * Example 5: Student management (admin + teacher)
      * POST /students
      */
-    public function createStudent()
+    public function createStudent(): array
     {
         $this->requireAnyRole(['admin', 'teacher']);
 

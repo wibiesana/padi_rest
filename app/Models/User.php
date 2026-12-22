@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
 use Wibiesana\Padi\Core\ActiveRecord;
@@ -40,13 +42,14 @@ class User extends ActiveRecord
     /**
      * Automatically hash password and set defaults before saving
      */
+    #[\Override]
     protected function beforeSave(array &$data, bool $insert): bool
     {
         // 1. Hash password if it's being set or changed
         if (isset($data['password'])) {
-            // Only hash if it's not already a BCrypt hash
-            if (strpos($data['password'], '$2y$') !== 0) {
-                $data['password'] = password_hash($data['password'], PASSWORD_BCRYPT);
+            // Only hash if it's not already hashed
+            if (password_get_info($data['password'])['algo'] === null) {
+                $data['password'] = password_hash($data['password'], PASSWORD_DEFAULT);
             }
         }
 
@@ -77,6 +80,7 @@ class User extends ActiveRecord
         ];
     }
 
+    #[\Override]
     protected function afterSave(bool $insert, array $data): void
     {
         if ($insert) {
@@ -84,10 +88,13 @@ class User extends ActiveRecord
         }
     }
 
+    #[\Override]
     protected function beforeDelete(int|string|array $id): bool
     {
         // Prevent deleting admin users
-        if ($id == 1) return false;
+        if (!is_array($id) && (int)$id === 1) {
+            return false;
+        }
         return true;
     }
 

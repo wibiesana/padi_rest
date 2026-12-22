@@ -4,8 +4,6 @@
 # Usage: docker compose -f docker-compose.worker.yml up -d
 # Guide: docs/04-deployment/DOCKER_MODE_SELECTION.md
 
-version: "3.8"
-
 services:
   # FrankenPHP Worker - High performance mode
   padi_worker:

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controllers;
 
 use Wibiesana\Padi\Core\Controller;
@@ -10,7 +12,7 @@ class SiteController extends Controller
     /**
      * Display API information
      */
-    public function index()
+    public function index(): array
     {
         return [
             'success' => true,
@@ -23,12 +25,12 @@ class SiteController extends Controller
     /**
      * Health check endpoint
      */
-    public function health()
+    public function health(): array
     {
         return [
             'success' => true,
             'environment' => Env::get('APP_ENV', 'production'),
-            'debug' => Env::get('APP_DEBUG', 'false') === 'true',
+            'debug' => filter_var(Env::get('APP_DEBUG', false), FILTER_VALIDATE_BOOLEAN),
             'message' => Env::get('APP_NAME', 'Padi REST API') . ' is running',
             'version' => Env::get('APP_VERSION', '2.1.16'),
             'timestamp' => date('Y-m-d H:i:s')
@@ -38,7 +40,7 @@ class SiteController extends Controller
     /**
      * Site information endpoint
      */
-    public function info()
+    public function info(): array
     {
         return [
             'site_name' => Env::get('APP_NAME', 'Padi REST API'),
@@ -53,7 +55,7 @@ class SiteController extends Controller
     /**
      * API endpoints documentation
      */
-    public function endpoints()
+    public function endpoints(): array
     {
         return [
             'endpoints' => [

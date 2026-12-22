@@ -10,8 +10,8 @@ use Wibiesana\Padi\Core\Cache;
 
 class RateLimitMiddleware
 {
-    private int $maxRequests;
-    private int $windowSize;
+    private readonly int $maxRequests;
+    private readonly int $windowSize;
 
     public function __construct()
     {
@@ -22,7 +22,7 @@ class RateLimitMiddleware
     public function handle(Request $request): void
     {
         $ip  = $request->ip();
-        $key = 'rate_limit_' . md5($ip);
+        $key = 'rate_limit_' . hash('xxh128', $ip);
 
         $now         = time();
         $windowStart = $now - $this->windowSize;

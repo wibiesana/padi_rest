@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controllers;
 
 use Wibiesana\Padi\Core\Controller;
@@ -12,9 +14,9 @@ use App\Models\User;
 class AuthController extends Controller
 {
     /** Remember-me token lifetime: 365 days (in seconds) */
-    private const REMEMBER_ME_TTL = 365 * 24 * 60 * 60;
+    private const int REMEMBER_ME_TTL = 365 * 24 * 60 * 60;
 
-    private User $model;
+    private readonly User $model;
 
     public function __construct(?Request $request = null)
     {
@@ -26,7 +28,7 @@ class AuthController extends Controller
      * Register new user
      * POST /api/auth/register
      */
-    public function register()
+    public function register(): array
     {
         $validated = $this->validate([
             'username'             => 'required|min:3|max:50|unique:users,username',
@@ -88,7 +90,7 @@ class AuthController extends Controller
      * Login user
      * POST /api/auth/login
      */
-    public function login()
+    public function login(): array
     {
         $validated = $this->validate([
             'username'    => 'required',          // Can be email or username
@@ -134,7 +136,7 @@ class AuthController extends Controller
         // Set token expiration based on remember me
         $expiration = $rememberMe ? self::REMEMBER_ME_TTL : 3600;
 
-        if (Env::get('APP_DEBUG') === 'true') {
+        if (filter_var(Env::get('APP_DEBUG', false), FILTER_VALIDATE_BOOLEAN)) {
             error_log("[Auth] Login request - User: " . $user['username'] . ", Remember Me: " . ($rememberMe ? 'YES' : 'NO') . ", Expiration: " . $expiration);
         }
 
@@ -183,7 +185,7 @@ class AuthController extends Controller
      * Get authenticated user
      * GET /api/auth/me
      */
-    public function me()
+    public function me(): array
     {
         if (!$this->request->user) {
             throw new \Exception('Not authenticated', 401);
@@ -198,7 +200,7 @@ class AuthController extends Controller
      * Logout user
      * POST /api/auth/logout
      */
-    public function logout()
+    public function logout(): array
     {
         // In a stateless JWT system, logout is typically handled client-side
         // You can implement token blacklisting here if needed
@@ -212,7 +214,7 @@ class AuthController extends Controller
      * Refresh token using remember token
      * POST /auth/refresh
      */
-    public function refresh()
+    public function refresh(): array
     {
         $validated = $this->validate([
             'remember_token' => 'required'
@@ -237,7 +239,7 @@ class AuthController extends Controller
             'email' => $user['email'],
             'role' => $user['role'],
             'status' => $user['status']
-        ], 365 * 24 * 60 * 60);
+        ], self::REMEMBER_ME_TTL);
 
         // Update last login
         $now = date('Y-m-d H:i:s');

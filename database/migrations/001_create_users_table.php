@@ -11,8 +11,8 @@ return new class
         $db = DatabaseManager::connection();
         $driver = DatabaseManager::getDriver();
 
-        if ($driver === 'sqlite') {
-            $sql = "CREATE TABLE IF NOT EXISTS users (
+        $sql = match ($driver) {
+            'sqlite' => "CREATE TABLE IF NOT EXISTS users (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 name VARCHAR(50) NULL,
                 username VARCHAR(50) UNIQUE,
@@ -29,19 +29,8 @@ return new class
                 updated_at INTEGER DEFAULT (strftime('%s', 'now')),
                 FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL,
                 FOREIGN KEY (updated_by) REFERENCES users(id) ON DELETE SET NULL
-            )";
-
-            $db->exec($sql);
-
-            // Create indexes
-            $db->exec("CREATE INDEX IF NOT EXISTS idx_users_email ON users(email)");
-            $db->exec("CREATE INDEX IF NOT EXISTS idx_users_username ON users(username)");
-            $db->exec("CREATE INDEX IF NOT EXISTS idx_users_status ON users(status)");
-            $db->exec("CREATE INDEX IF NOT EXISTS idx_users_role ON users(role)");
-            $db->exec("CREATE INDEX IF NOT EXISTS idx_users_created_by ON users(created_by)");
-            $db->exec("CREATE INDEX IF NOT EXISTS idx_users_updated_by ON users(updated_by)");
-        } elseif ($driver === 'pgsql') {
-            $sql = "CREATE TABLE IF NOT EXISTS users (
+            )",
+            'pgsql' => "CREATE TABLE IF NOT EXISTS users (
                 id SERIAL PRIMARY KEY,
                 username VARCHAR(50) UNIQUE,
                 email VARCHAR(255) NOT NULL UNIQUE,
@@ -57,20 +46,8 @@ return new class
                 updated_at BIGINT NULL,
                 FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL,
                 FOREIGN KEY (updated_by) REFERENCES users(id) ON DELETE SET NULL
-            )";
-
-            $db->exec($sql);
-
-            // Create indexes
-            $db->exec("CREATE INDEX IF NOT EXISTS idx_users_email ON users(email)");
-            $db->exec("CREATE INDEX IF NOT EXISTS idx_users_username ON users(username)");
-            $db->exec("CREATE INDEX IF NOT EXISTS idx_users_status ON users(status)");
-            $db->exec("CREATE INDEX IF NOT EXISTS idx_users_role ON users(role)");
-            $db->exec("CREATE INDEX IF NOT EXISTS idx_users_created_by ON users(created_by)");
-            $db->exec("CREATE INDEX IF NOT EXISTS idx_users_updated_by ON users(updated_by)");
-        } else {
-            // MySQL/MariaDB
-            $sql = "CREATE TABLE IF NOT EXISTS users (
+            )",
+            default => "CREATE TABLE IF NOT EXISTS users (
                 id INT AUTO_INCREMENT PRIMARY KEY,
                 username VARCHAR(50) UNIQUE,
                 email VARCHAR(255) NOT NULL UNIQUE,
@@ -92,9 +69,19 @@ return new class
                 INDEX idx_users_updated_by (updated_by),
                 FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL,
                 FOREIGN KEY (updated_by) REFERENCES users(id) ON DELETE SET NULL
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+        };
 
-            $db->exec($sql);
+        $db->exec($sql);
+
+        if (in_array($driver, ['sqlite', 'pgsql'], true)) {
+            // Create indexes
+            $db->exec("CREATE INDEX IF NOT EXISTS idx_users_email ON users(email)");
+            $db->exec("CREATE INDEX IF NOT EXISTS idx_users_username ON users(username)");
+            $db->exec("CREATE INDEX IF NOT EXISTS idx_users_status ON users(status)");
+            $db->exec("CREATE INDEX IF NOT EXISTS idx_users_role ON users(role)");
+            $db->exec("CREATE INDEX IF NOT EXISTS idx_users_created_by ON users(created_by)");
+            $db->exec("CREATE INDEX IF NOT EXISTS idx_users_updated_by ON users(updated_by)");
         }
 
         echo "✓ Users table created\n";
@@ -111,7 +98,7 @@ return new class
             $db->exec("DROP FUNCTION IF EXISTS update_updated_at_column()");
         }
 
-        $db->exec("DROP TABLE IF EXISTS user");
+        $db->exec("DROP TABLE IF EXISTS users");
         echo "✓ Users table dropped\n";
     }
 };

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use Wibiesana\Padi\Core\Router;
 
 $router = new Router();

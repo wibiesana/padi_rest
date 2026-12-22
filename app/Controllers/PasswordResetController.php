@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controllers;
 
 use App\Models\PasswordReset;
@@ -13,7 +15,7 @@ class PasswordResetController extends Controller
      * Request password reset link
      * POST /api/password/forgot
      */
-    public function forgotPassword()
+    public function forgotPassword(): array
     {
         $validated = $this->validate([
             'email' => 'required|email'
@@ -46,7 +48,7 @@ class PasswordResetController extends Controller
             'message' => 'If your email is registered, you will receive a password reset link shortly.'
         ];
 
-        if (Env::get('APP_DEBUG') === 'true') {
+        if (filter_var(Env::get('APP_DEBUG', false), FILTER_VALIDATE_BOOLEAN)) {
             $data['debug_token'] = $token;
         }
 
@@ -57,7 +59,7 @@ class PasswordResetController extends Controller
      * Reset password using token
      * POST /api/password/reset
      */
-    public function passwordReset()
+    public function passwordReset(): array
     {
         $validated = $this->validate([
             'email' => 'required|email',
