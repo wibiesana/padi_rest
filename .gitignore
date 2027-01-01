@@ -10,3 +10,6 @@ server_dump.txt
 # Padi Sync Files
 VERSION
 sync-version.*
+
+# Auto-generated AI agent context (development only)
+.agents/
